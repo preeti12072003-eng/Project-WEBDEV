@@ -14,7 +14,7 @@ const User = require('./models/User');
       await User.create({
         name: process.env.ADMIN_NAME || 'System Admin',
         email,
-        password: process.env.ADMIN_PASSWORD || 'Admin@12345',
+        password: process.env.ADMIN_PASSWORD || 'Admin@12345', 
         phone: '0000000000',
         address: 'Head Office',
         role: 'admin',
