@@ -9,10 +9,10 @@ const User = require('./models/User');
     const email = (process.env.ADMIN_EMAIL || 'admin@foodrescue.com').toLowerCase(); 
 
     if (await User.findOne({ email })) {
-      console.log('Admin already exists:', email); 
+      console.log('Admin already exists:', email);  
     } else {
       await User.create({
-        name: process.env.ADMIN_NAME || 'System Admin',
+        name: process.env.ADMIN_NAME || 'System Admin', 
         email,
         password: process.env.ADMIN_PASSWORD || 'Admin@12345', 
         phone: '0000000000',
