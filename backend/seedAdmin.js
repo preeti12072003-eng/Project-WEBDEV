@@ -6,10 +6,10 @@ const User = require('./models/User');
 (async () => {
   try {
     await mongoose.connect(process.env.MONGO_URI);
-    const email = (process.env.ADMIN_EMAIL || 'admin@foodrescue.com').toLowerCase();
+    const email = (process.env.ADMIN_EMAIL || 'admin@foodrescue.com').toLowerCase(); 
 
     if (await User.findOne({ email })) {
-      console.log('Admin already exists:', email);
+      console.log('Admin already exists:', email); 
     } else {
       await User.create({
         name: process.env.ADMIN_NAME || 'System Admin',
