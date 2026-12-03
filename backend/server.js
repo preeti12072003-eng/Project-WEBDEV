@@ -3,21 +3,21 @@ const express = require('express');
 const cors = require('cors');
 const connectDB = require('./config/db');
 const User = require('./models/User');
-
+ 
 const app = express();
-
+ 
 app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
 app.use(express.json());
-
+ 
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/food', require('./routes/foodRoutes'));
 app.use('/api/admin', require('./routes/adminRoutes'));
 app.use('/api/complaints', require('./routes/complaintRoutes'));
-
+ 
 // Unknown API route
 app.use((req, res) => res.status(404).json({ message: 'Route not found' }));
-
+ 
 // Makes sure an admin account exists every time the server starts.
 // - creates it if missing
 // - if it exists, forces role=admin, status=active and password from .env
@@ -25,7 +25,7 @@ app.use((req, res) => res.status(404).json({ message: 'Route not found' }));
 async function ensureAdmin() {
   const email = (process.env.ADMIN_EMAIL || 'admin@foodrescue.com').toLowerCase().trim();
   const password = process.env.ADMIN_PASSWORD || 'Admin@12345';
-
+ 
   let admin = await User.findOne({ email });
   if (!admin) {
     admin = new User({
@@ -39,7 +39,7 @@ async function ensureAdmin() {
   admin.role = 'admin';
   admin.status = 'active';
   await admin.save();
-
+ 
   if (process.env.NODE_ENV !== 'production') {
     console.log('----------------------------------------');
     console.log(' ADMIN LOGIN');
@@ -48,7 +48,7 @@ async function ensureAdmin() {
     console.log('----------------------------------------');
   }
 }
-
+ 
 const PORT = process.env.PORT || 5000;
 connectDB()
   .then(ensureAdmin)
@@ -56,3 +56,4 @@ connectDB()
   .finally(() => {
     app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
   });
+ 
