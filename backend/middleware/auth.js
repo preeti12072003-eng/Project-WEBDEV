@@ -11,6 +11,9 @@ const protect = async (req, res, next) => {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     const user = await User.findById(decoded.id);
     if (!user) return res.status(401).json({ message: 'User no longer exists' });
+    if (user.status === 'pending') {
+      return res.status(403).json({ message: 'Your account is waiting for admin verification' });
+    }
     if (user.status === 'blocked') {
       return res.status(403).json({ message: 'Your account has been blocked' });
     }

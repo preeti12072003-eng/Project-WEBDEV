@@ -1,25 +1,25 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { useAuth, homeForRole } from '../context/AuthContext.jsx';
+import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext.jsx';
+
+const emptyForm = { name: '', email: '', password: '', phone: '', address: '', role: 'donor' };
 
 export default function Register() {
   const { register } = useAuth();
-  const navigate = useNavigate();
-  const [form, setForm] = useState({
-    name: '', email: '', password: '', phone: '', address: '', role: 'donor',
-  });
+  const [form, setForm] = useState(emptyForm);
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
   const [busy, setBusy] = useState(false);
 
   const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   const onSubmit = async (e) => {
     e.preventDefault();
-    setError('');
-    setBusy(true);
+    setError(''); setSuccess(''); setBusy(true);
     try {
-      const user = await register(form);
-      navigate(homeForRole(user.role));
+      const res = await register(form);
+      setSuccess(res.message); // "wait for admin verification"
+      setForm(emptyForm);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -30,8 +30,13 @@ export default function Register() {
   return (
     <div className="card auth-card">
       <h2>Join FoodRescue</h2>
-      <p className="muted">Help turn surplus food into meals.</p>
+      <p className="muted">Help turn surplus food into meals. New accounts are verified by the admin first.</p>
       {error && <div className="alert alert-error">{error}</div>}
+      {success && (
+        <div className="alert alert-success">
+          {success} <Link to="/login">Go to Login</Link>
+        </div>
+      )}
       <form onSubmit={onSubmit}>
         <label>I am a</label>
         <select name="role" value={form.role} onChange={onChange}>

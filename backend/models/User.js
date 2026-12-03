@@ -9,7 +9,8 @@ const userSchema = new mongoose.Schema(
     phone: { type: String, required: true, trim: true },
     address: { type: String, required: true, trim: true },
     role: { type: String, enum: ['donor', 'receiver', 'admin'], required: true },
-    status: { type: String, enum: ['active', 'blocked'], default: 'active' },
+    // 'pending' = registered but not yet verified by admin (cannot log in)
+    status: { type: String, enum: ['pending', 'active', 'blocked'], default: 'active' },
   },
   { timestamps: true }
 );

@@ -3,7 +3,7 @@ import { api } from '../api.js';
 import AdminComplaints from '../components/AdminComplaints.jsx';
 
 export default function AdminDashboard() {
-  const [stats, setStats] = useState({ activeDonors: 0, activeReceivers: 0 });
+  const [stats, setStats] = useState({ activeDonors: 0, activeReceivers: 0, pendingUsers: 0 });
   const [users, setUsers] = useState([]);
   const [error, setError] = useState('');
 
@@ -18,15 +18,19 @@ export default function AdminDashboard() {
   };
   useEffect(() => { load(); }, []);
 
-  const toggle = async (id) => {
+  // Set a user's status: 'active' (approve / unblock) or 'blocked' (reject / block)
+  const setStatus = async (id, status) => {
     setError('');
     try {
-      await api(`/admin/users/${id}/status`, { method: 'PATCH' });
-      load(); // refresh table and counts
+      await api(`/admin/users/${id}/status`, { method: 'PATCH', body: { status } });
+      load(); // refresh tables and counts
     } catch (err) {
       setError(err.message);
     }
   };
+
+  const pending = users.filter((u) => u.status === 'pending');
+  const others = users.filter((u) => u.status !== 'pending');
 
   return (
     <>
@@ -42,7 +46,41 @@ export default function AdminDashboard() {
           <span className="muted">Total Active Receivers</span>
           <strong>{stats.activeReceivers}</strong>
         </div>
+        <div className="card stat">
+          <span className="muted">Waiting for Verification</span>
+          <strong>{stats.pendingUsers}</strong>
+        </div>
       </div>
+
+      <section className="card">
+        <h2>Pending Verification</h2>
+        {pending.length === 0 ? (
+          <p className="muted">No new registrations waiting.</p>
+        ) : (
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Name</th><th>Role</th><th>Email</th><th>Phone</th><th>Address</th><th>Action</th></tr>
+              </thead>
+              <tbody>
+                {pending.map((u) => (
+                  <tr key={u._id}>
+                    <td>{u.name}</td>
+                    <td><span className={`badge role-${u.role}`}>{u.role}</span></td>
+                    <td>{u.email}</td>
+                    <td>{u.phone}</td>
+                    <td>{u.address}</td>
+                    <td className="actions">
+                      <button className="btn btn-primary" onClick={() => setStatus(u._id, 'active')}>Approve</button>
+                      <button className="btn btn-danger" onClick={() => setStatus(u._id, 'blocked')}>Reject</button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
 
       <section className="card">
         <h2>User Management</h2>
@@ -52,10 +90,10 @@ export default function AdminDashboard() {
               <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr>
             </thead>
             <tbody>
-              {users.length === 0 && (
-                <tr><td colSpan={5} className="muted">No users yet.</td></tr>
+              {others.length === 0 && (
+                <tr><td colSpan={5} className="muted">No verified users yet.</td></tr>
               )}
-              {users.map((u) => (
+              {others.map((u) => (
                 <tr key={u._id}>
                   <td>{u.name}</td>
                   <td>{u.email}</td>
@@ -64,7 +102,7 @@ export default function AdminDashboard() {
                   <td>
                     <button
                       className={`btn ${u.status === 'active' ? 'btn-danger' : 'btn-primary'}`}
-                      onClick={() => toggle(u._id)}
+                      onClick={() => setStatus(u._id, u.status === 'active' ? 'blocked' : 'active')}
                     >
                       {u.status === 'active' ? 'Block' : 'Unblock'}
                     </button>

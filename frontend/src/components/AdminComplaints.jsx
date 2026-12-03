@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
 
-// Admin view: all complaints/feedback with an optional reply + Resolve button.
+// Admin view: every complaint / feedback with who sent it and who it is about.
+// Complaints can be replied to and marked resolved; feedback is read-only.
 export default function AdminComplaints() {
   const [items, setItems] = useState([]);
   const [replies, setReplies] = useState({}); // draft reply text per complaint id
@@ -34,7 +35,10 @@ export default function AdminComplaints() {
         <div className="table-wrap">
           <table>
             <thead>
-              <tr><th>From</th><th>Type</th><th>Subject / Message</th><th>Status</th><th>Reply</th></tr>
+              <tr>
+                <th>From</th><th>Against / About</th><th>Type</th>
+                <th>Subject / Message</th><th>Status</th><th>Action</th>
+              </tr>
             </thead>
             <tbody>
               {items.map((c) => (
@@ -42,7 +46,12 @@ export default function AdminComplaints() {
                   <td>
                     {c.userId?.name || 'Deleted user'}
                     <br />
-                    <span className="muted small">{c.userId?.role}</span>
+                    <span className={`badge role-${c.userId?.role}`}>{c.userId?.role}</span>
+                  </td>
+                  <td>
+                    {c.targetId?.name || 'Deleted user'}
+                    <br />
+                    <span className={`badge role-${c.targetId?.role}`}>{c.targetId?.role}</span>
                   </td>
                   <td><span className={`badge type-${c.type}`}>{c.type}</span></td>
                   <td>
@@ -50,9 +59,13 @@ export default function AdminComplaints() {
                     <br />
                     <span className="small">{c.message}</span>
                   </td>
-                  <td><span className={`badge ${c.status}`}>{c.status}</span></td>
                   <td>
-                    {c.status === 'resolved' ? (
+                    {c.type === 'feedback' ? '—' : <span className={`badge ${c.status}`}>{c.status}</span>}
+                  </td>
+                  <td>
+                    {c.type === 'feedback' ? (
+                      <span className="muted small">Shown to donor</span>
+                    ) : c.status === 'resolved' ? (
                       c.adminReply || '—'
                     ) : (
                       <>

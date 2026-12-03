@@ -30,8 +30,8 @@ export function AuthProvider({ children }) {
   const login = async (email, password) =>
     saveSession(await api('/auth/login', { method: 'POST', body: { email, password } }));
 
-  const register = async (form) =>
-    saveSession(await api('/auth/register', { method: 'POST', body: form }));
+  // Registering does NOT log the user in: the admin must verify the account first.
+  const register = (form) => api('/auth/register', { method: 'POST', body: form });
 
   const logout = () => {
     localStorage.removeItem('fr_token');

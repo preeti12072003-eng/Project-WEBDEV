@@ -103,3 +103,8 @@ th { color: var(--muted); font-weight: 600; font-size: .8rem; text-transform: up
 .badge.type-feedback { background: #bee3f8; color: #2a4365; }
 .badge.type-complaint { background: #fed7d7; color: #742a2a; }
 td input { min-width: 180px; }
+
+/* Verification */
+.badge.pending { background: #fefcbf; color: #744210; }
+td.actions { white-space: nowrap; }
+td.actions .btn { margin-right: .4rem; }
