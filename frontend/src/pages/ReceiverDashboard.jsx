@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
+import ComplaintSection from '../components/ComplaintSection.jsx';
 
 function FoodCard({ item, action }) {
   return (
@@ -88,6 +89,8 @@ export default function ReceiverDashboard() {
           </div>
         )}
       </section>
+
+      <ComplaintSection />
     </>
   );
 }

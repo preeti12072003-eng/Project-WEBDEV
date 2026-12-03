@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
+import AdminComplaints from '../components/AdminComplaints.jsx';
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState({ activeDonors: 0, activeReceivers: 0 });
@@ -74,6 +75,8 @@ export default function AdminDashboard() {
           </table>
         </div>
       </section>
+
+      <AdminComplaints />
     </>
   );
 }

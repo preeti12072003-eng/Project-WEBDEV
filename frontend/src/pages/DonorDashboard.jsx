@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
+import ComplaintSection from '../components/ComplaintSection.jsx';
 
 const emptyForm = { foodName: '', quantity: '', address: '', expiryHours: '' };
 
@@ -85,6 +86,8 @@ export default function DonorDashboard() {
           </div>
         )}
       </section>
+
+      <ComplaintSection />
     </>
   );
 }

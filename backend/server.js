@@ -13,6 +13,7 @@ app.get('/api/health', (req, res) => res.json({ ok: true }));
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/food', require('./routes/foodRoutes'));
 app.use('/api/admin', require('./routes/adminRoutes'));
+app.use('/api/complaints', require('./routes/complaintRoutes'));
 
 // Unknown API route
 app.use((req, res) => res.status(404).json({ message: 'Route not found' }));
@@ -23,14 +24,14 @@ app.use((req, res) => res.status(404).json({ message: 'Route not found' }));
 // Login details are printed in the terminal (development only).
 async function ensureAdmin() {
   const email = (process.env.ADMIN_EMAIL || 'admin@foodrescue.com').toLowerCase().trim();
-  const password = process.env.ADMIN_PASSWORD || 'Admin@123';
+  const password = process.env.ADMIN_PASSWORD || 'Admin@12345';
 
   let admin = await User.findOne({ email });
   if (!admin) {
     admin = new User({
       name: process.env.ADMIN_NAME || 'System Admin',
       email,
-      phone: '9119039218',
+      phone: '0000000000',
       address: 'Head Office',
     });
   }
