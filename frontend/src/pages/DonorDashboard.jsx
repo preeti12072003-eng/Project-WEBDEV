@@ -34,7 +34,7 @@ export default function DonorDashboard() {
 
   return (
     <>
-      <h1>Donor Dashboard</h1>
+      <div className="donor-dashboard">
 
       <section className="card">
         <h2>Post surplus food</h2>
@@ -91,6 +91,7 @@ export default function DonorDashboard() {
       <FeedbackReceived />
 
       <ComplaintSection />
+    </div>  
     </>
   );
 }
